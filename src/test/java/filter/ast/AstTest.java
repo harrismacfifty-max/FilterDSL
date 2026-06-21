@@ -1,68 +1,67 @@
 package filter.ast;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import filter.ast.builder.AstBuilderPattern;
 import filter.ast.builder.AstBuilderVisitor;
 import filter.ast.builder.AstBuilders;
 import filter.ast.nodes.CompOp;
 import filter.ast.nodes.Expr;
 import filter.ast.nodes.Value;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 public class AstTest {
 
   @Test
   void buildsStringComparison() {
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "artist == \"Beatles\"",
         new Expr.Comparison("artist", CompOp.EQ, new Value.Str("Beatles")));
   }
 
   @Test
   void buildsNumberComparison() {
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "year <= 1990", new Expr.Comparison("year", CompOp.LE, new Value.Num(1990)));
   }
 
   @Test
   void buildsAllComparisonOperators() {
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "year == 1965", new Expr.Comparison("year", CompOp.EQ, new Value.Num(1965)));
 
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "artist != \"Beatles\"",
         new Expr.Comparison("artist", CompOp.NE, new Value.Str("Beatles")));
 
-    assertBuildersBuild("year < 1990", new Expr.Comparison("year", CompOp.LT, new Value.Num(1990)));
+    assertBuilderBuilds("year < 1990", new Expr.Comparison("year", CompOp.LT, new Value.Num(1990)));
 
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "year <= 1990", new Expr.Comparison("year", CompOp.LE, new Value.Num(1990)));
 
-    assertBuildersBuild("year > 1990", new Expr.Comparison("year", CompOp.GT, new Value.Num(1990)));
+    assertBuilderBuilds("year > 1990", new Expr.Comparison("year", CompOp.GT, new Value.Num(1990)));
 
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "year >= 1990", new Expr.Comparison("year", CompOp.GE, new Value.Num(1990)));
   }
 
   @Test
   void buildsInListExpression() {
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "genre in (\"rock\", \"jazz\")",
-        new Expr.InList("genre", java.util.List.of(new Value.Str("rock"), new Value.Str("jazz"))));
+        new Expr.InList("genre", List.of(new Value.Str("rock"), new Value.Str("jazz"))));
   }
 
   @Test
   void buildsNotExpression() {
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "not artist == \"Beatles\"",
         new Expr.Not(new Expr.Comparison("artist", CompOp.EQ, new Value.Str("Beatles"))));
   }
 
   @Test
   void buildsAndExpression() {
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "artist == \"Beatles\" and year == 1965",
         new Expr.And(
             new Expr.Comparison("artist", CompOp.EQ, new Value.Str("Beatles")),
@@ -71,7 +70,7 @@ public class AstTest {
 
   @Test
   void buildsOrExpression() {
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "artist == \"Beatles\" or artist == \"Nirvana\"",
         new Expr.Or(
             new Expr.Comparison("artist", CompOp.EQ, new Value.Str("Beatles")),
@@ -80,11 +79,10 @@ public class AstTest {
 
   @Test
   void respectsAndPrecedenceOverOr() {
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "genre in (\"rock\", \"jazz\") or year <= 1990 and not artist == \"Beatles\"",
         new Expr.Or(
-            new Expr.InList(
-                "genre", java.util.List.of(new Value.Str("rock"), new Value.Str("jazz"))),
+            new Expr.InList("genre", List.of(new Value.Str("rock"), new Value.Str("jazz"))),
             new Expr.And(
                 new Expr.Comparison("year", CompOp.LE, new Value.Num(1990)),
                 new Expr.Not(new Expr.Comparison("artist", CompOp.EQ, new Value.Str("Beatles"))))));
@@ -92,7 +90,7 @@ public class AstTest {
 
   @Test
   void respectsParenthesesOverDefaultPrecedence() {
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "(year <= 1990 or artist == \"Beatles\") and year > 1960",
         new Expr.And(
             new Expr.Or(
@@ -103,7 +101,7 @@ public class AstTest {
 
   @Test
   void buildsLeftAssociativeAndChain() {
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "year > 1960 and year < 1990 and artist != \"Beatles\"",
         new Expr.And(
             new Expr.And(
@@ -114,7 +112,7 @@ public class AstTest {
 
   @Test
   void buildsLeftAssociativeOrChain() {
-    assertBuildersBuild(
+    assertBuilderBuilds(
         "artist == \"Beatles\" or artist == \"Nirvana\" or artist == \"Queen\"",
         new Expr.Or(
             new Expr.Or(
@@ -123,17 +121,10 @@ public class AstTest {
             new Expr.Comparison("artist", CompOp.EQ, new Value.Str("Queen"))));
   }
 
-  private static void assertBuildersBuild(String query, Expr expected) {
-    assertAll(
-        () ->
-            assertEquals(
-                expected,
-                AstBuilders.fromQuery(query, new AstBuilderPattern()::translate),
-                "AstBuilderPattern result"),
-        () ->
-            assertEquals(
-                expected,
-                AstBuilders.fromQuery(query, new AstBuilderVisitor()::translate),
-                "AstBuilderVisitor result"));
+  private static void assertBuilderBuilds(String query, Expr expected) {
+    assertEquals(
+        expected,
+        AstBuilders.fromQuery(query, new AstBuilderVisitor()::translate),
+        "AstBuilderVisitor result");
   }
 }

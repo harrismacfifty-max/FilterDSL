@@ -13,10 +13,9 @@ class AstBuilderVisitorTest {
 
   @Test
   void buildsComparisonWithVisitor() {
-    Expr actual = AstBuilders.fromQuery("artist == \"Beatles\"", new AstBuilderVisitor()::translate);
+    Expr actual =
+        AstBuilders.fromQuery("artist == \"Beatles\"", new AstBuilderVisitor()::translate);
 
-    assertEquals(
-        new Expr.Comparison("artist", CompOp.EQ, new Value.Str("Beatles")),
-        actual);
+    assertEquals(new Expr.Comparison("artist", CompOp.EQ, new Value.Str("Beatles")), actual);
   }
 }

@@ -1,7 +1,9 @@
 package filter.ast;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import filter.ast.builder.AstBuilderPattern;
 import filter.ast.builder.AstBuilderVisitor;
 import filter.ast.builder.AstBuilders;
 import filter.ast.nodes.CompOp;
@@ -122,9 +124,16 @@ public class AstTest {
   }
 
   private static void assertBuilderBuilds(String query, Expr expected) {
-    assertEquals(
-        expected,
-        AstBuilders.fromQuery(query, new AstBuilderVisitor()::translate),
-        "AstBuilderVisitor result");
+    assertAll(
+        () ->
+            assertEquals(
+                expected,
+                AstBuilders.fromQuery(query, new AstBuilderVisitor()::translate),
+                "AstBuilderVisitor result"),
+        () ->
+            assertEquals(
+                expected,
+                AstBuilders.fromQuery(query, new AstBuilderPattern()::translate),
+                "AstBuilderPattern result"));
   }
 }

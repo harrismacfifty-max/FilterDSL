@@ -28,6 +28,36 @@ public class AstTest {
   }
 
   @Test
+  void simplifiesDoubleNotExpression() {
+    assertBuilderBuilds(
+        "not not artist == \"Beatles\"",
+        new Expr.Comparison("artist", CompOp.EQ, new Value.Str("Beatles")));
+  }
+
+  @Test
+  void simplifiesDoubleNotInsideAndExpression() {
+    assertBuilderBuilds(
+        "year > 1960 and not not artist == \"Beatles\"",
+        new Expr.And(
+            new Expr.Comparison("year", CompOp.GT, new Value.Num(1960)),
+            new Expr.Comparison("artist", CompOp.EQ, new Value.Str("Beatles"))));
+  }
+
+  @Test
+  void simplifiesDuplicateAndExpression() {
+    assertBuilderBuilds(
+        "artist == \"Beatles\" and artist == \"Beatles\"",
+        new Expr.Comparison("artist", CompOp.EQ, new Value.Str("Beatles")));
+  }
+
+  @Test
+  void simplifiesDuplicateOrExpression() {
+    assertBuilderBuilds(
+        "artist == \"Beatles\" or artist == \"Beatles\"",
+        new Expr.Comparison("artist", CompOp.EQ, new Value.Str("Beatles")));
+  }
+
+  @Test
   void buildsAllComparisonOperators() {
     assertBuilderBuilds(
         "year == 1965", new Expr.Comparison("year", CompOp.EQ, new Value.Num(1965)));

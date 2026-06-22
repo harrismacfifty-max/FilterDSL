@@ -14,8 +14,37 @@ public class AstBuilders {
   }
 
   public static Expr simplify(Expr e) {
-    // TODO
-    return e;
+    return switch (e) {
+      case Expr.And(var left, var right) -> {
+        Expr simplifiedLeft = simplify(left);
+        Expr simplifiedRight = simplify(right);
+
+        if (simplifiedLeft.equals(simplifiedRight)) {
+          yield simplifiedLeft;
+        }
+
+        yield new Expr.And(simplifiedLeft, simplifiedRight);
+      }
+
+      case Expr.Or(var left, var right) -> {
+        Expr simplifiedLeft = simplify(left);
+        Expr simplifiedRight = simplify(right);
+
+        if (simplifiedLeft.equals(simplifiedRight)) {
+          yield simplifiedLeft;
+        }
+
+        yield new Expr.Or(simplifiedLeft, simplifiedRight);
+      }
+
+      case Expr.Not(Expr.Not(var inner)) -> simplify(inner);
+
+      case Expr.Not(var inner) -> new Expr.Not(simplify(inner));
+
+      case Expr.Comparison(var field, var op, var value) -> e;
+
+      case Expr.InList(var field, var values) -> e;
+    };
   }
 
   public static FilterParser.QueryContext parse(String query) {
@@ -25,8 +54,9 @@ public class AstBuilders {
     var parser = new FilterParser(tokens);
 
     var ctx = parser.query();
-    if (parser.getNumberOfSyntaxErrors() > 0)
+    if (parser.getNumberOfSyntaxErrors() > 0) {
       throw new IllegalStateException("Syntax errors in query: " + query);
+    }
 
     return ctx;
   }

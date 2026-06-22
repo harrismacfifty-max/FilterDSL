@@ -1,0 +1,132 @@
+Query:
+artist == "Beatles"
+
+Visitor:
+(artist == "Beatles")
+
+Pattern:
+(artist == "Beatles")
+
+--------------------------------------------------------------------------------
+
+Query:
+year == 1965
+
+Visitor:
+(year == 1965)
+
+Pattern:
+(year == 1965)
+
+--------------------------------------------------------------------------------
+
+Query:
+artist == "Beatles" and year == 1965
+
+Visitor:
+((artist == "Beatles") and (year == 1965))
+
+Pattern:
+((artist == "Beatles") and (year == 1965))
+
+--------------------------------------------------------------------------------
+
+Query:
+artist == "Beatles" or artist == "Nirvana"
+
+Visitor:
+((artist == "Beatles") or (artist == "Nirvana"))
+
+Pattern:
+((artist == "Beatles") or (artist == "Nirvana"))
+
+--------------------------------------------------------------------------------
+
+Query:
+not artist == "Beatles"
+
+Visitor:
+(not (artist == "Beatles"))
+
+Pattern:
+(not (artist == "Beatles"))
+
+--------------------------------------------------------------------------------
+
+Query:
+not not artist == "Beatles"
+
+Visitor:
+(artist == "Beatles")
+
+Pattern:
+(artist == "Beatles")
+
+--------------------------------------------------------------------------------
+
+Query:
+genre in ("rock", "jazz")
+
+Visitor:
+(genre in ("rock", "jazz"))
+
+Pattern:
+(genre in ("rock", "jazz"))
+
+--------------------------------------------------------------------------------
+
+Query:
+genre in ("rock", "jazz") or year <= 1990 and not artist == "Beatles"
+
+Visitor:
+((genre in ("rock", "jazz")) or ((year <= 1990) and (not (artist == "Beatles"))))
+
+Pattern:
+((genre in ("rock", "jazz")) or ((year <= 1990) and (not (artist == "Beatles"))))
+
+--------------------------------------------------------------------------------
+
+Query:
+(year <= 1990 or artist == "Beatles") and year > 1960
+
+Visitor:
+(((year <= 1990) or (artist == "Beatles")) and (year > 1960))
+
+Pattern:
+(((year <= 1990) or (artist == "Beatles")) and (year > 1960))
+
+--------------------------------------------------------------------------------
+
+Query:
+year > 1960 and year < 1990 and artist != "Beatles"
+
+Visitor:
+(((year > 1960) and (year < 1990)) and (artist != "Beatles"))
+
+Pattern:
+(((year > 1960) and (year < 1990)) and (artist != "Beatles"))
+
+--------------------------------------------------------------------------------
+
+Query:
+artist == "Beatles" or artist == "Nirvana" or artist == "Queen"
+
+Visitor:
+(((artist == "Beatles") or (artist == "Nirvana")) or (artist == "Queen"))
+
+Pattern:
+(((artist == "Beatles") or (artist == "Nirvana")) or (artist == "Queen"))
+
+--------------------------------------------------------------------------------
+
+Query:
+artist == "Beatles" and artist == "Beatles"
+
+Visitor:
+(artist == "Beatles")
+
+Pattern:
+(artist == "Beatles")
+
+--------------------------------------------------------------------------------
+
